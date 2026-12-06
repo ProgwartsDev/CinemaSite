@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="КиноРейтинг — школьный каталог фильмов с постерами, годами и рейтингами. Выбирайте фильм на вечер с телефона.">
+  <title>КиноРейтинг — каталог фильмов</title>
+  <style>
+    /* ===== 1. Основа ===== */
+    :root {
+      --ink: #0f1e3d;
+      --ink-soft: #5a6a84;
+      --accent: #f59e0b;
+      --accent-deep: #d97706;
+      --accent-soft: #fff7e8;
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --line: #e3e9f2;
+      --line-strong: #cfd8e6;
+      --card-shadow: 0 1px 2px rgba(15, 30, 61, .04), 0 12px 24px -18px rgba(15, 30, 61, .35);
+      --card-shadow-lift: 0 4px 8px rgba(15, 30, 61, .06), 0 20px 32px -20px rgba(15, 30, 61, .35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 420px at 105% -140px, rgba(245, 158, 11, .13), transparent 62%),
+        radial-gradient(760px 400px at -10% -80px, rgba(15, 30, 61, .06), transparent 60%);
+      background-repeat: no-repeat;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--accent); color: var(--ink); }
+
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+      outline: 3px solid rgba(245, 158, 11, .65);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 100;
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #fff;
+      text-decoration: none;
+      background: var(--ink);
+      border-radius: 8px;
+      transform: translateY(-200%);
+      transition: transform .15s ease;
+    }
+
+    .skip-link:focus { transform: none; }
+
+    /* ===== 2. Шапка и поиск ===== */
+    .site-header {
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, .82);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex: none;
+      color: var(--accent);
+      filter: drop-shadow(0 2px 4px rgba(245, 158, 11, .35));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.2;
+    }
+
+    .brand-text strong {
+      font-size: 18px;
+      letter-spacing: -.01em;
+    }
+
+    .brand-text small {
+      overflow: hidden;
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .search {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search svg {
+      position: absolute;
+      left: 16px;
+      width: 18px;
+      height: 18px;
+      color: #7b899e;
+      pointer-events: none;
+    }
+
+    .search input {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px 0 48px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .search input::placeholder { color: #6f7d92; }
+
+    .search input:hover { border-color: var(--line-strong); }
+
+    .search input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
+    }
+
+    /* ===== 3. Заголовок каталога и фильтры ===== */
+    .catalog-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin: 24px 0 16px;
+    }
+
+    .catalog-head h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .catalog-head p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    #count {
+      padding: 8px 16px;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 24px;
+      padding: 0 0 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: none;
+      min-height: 36px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+    }
+
+    .chip:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .chip.is-active {
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ===== 4. Сетка и карточки ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .poster {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 2 / 3;
+      background: var(--poster, linear-gradient(160deg, #3b4a77, #0b1226));
+      isolation: isolate;
+    }
+
+    .poster::before {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      content: "";
+      background:
+        radial-gradient(120% 75% at 18% 0%, rgba(255, 255, 255, .24), transparent 55%),
+        linear-gradient(180deg, rgba(0, 0, 0, .16) 0%, transparent 30%, transparent 62%, rgba(0, 0, 0, .46) 100%);
+    }
+
+    .poster::after {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      content: "";
+      background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .09) 42.5%, rgba(255, 255, 255, .09) 58%, transparent 58.5%);
+    }
+
+    .poster-letter {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(44px, 13vw, 88px);
+      font-weight: 800;
+      line-height: 1;
+      color: #fff;
+      letter-spacing: .02em;
+      opacity: .92;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+      transform-origin: center;
+      transition: transform .25s ease;
+    }
+
+    .poster-genre {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: rgba(255, 255, 255, .88);
+      text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+    }
+
+    .score {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      background: var(--accent);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(15, 30, 61, .28);
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .card-title {
+      display: -webkit-box;
+      margin: 0;
+      overflow: hidden;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -.005em;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .card-meta {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stars {
+      position: relative;
+      display: inline-block;
+      font-size: clamp(12px, 3.8vw, 15px);
+      line-height: 1;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .stars-base { color: #dfe6f0; }
+
+    .stars-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .rating-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .fav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      margin-top: auto;
+      padding: 8px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      background: var(--accent-soft);
+      border: 1px solid #f5d493;
+      border-radius: 10px;
+      transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .fav svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .fav svg path {
+      fill: none;
+      stroke: currentColor;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .fav:hover {
+      background: #ffefd1;
+      border-color: #eeb95b;
+    }
+
+    .fav:active { transform: scale(.98); }
+
+    .fav[aria-pressed="true"] {
+      color: var(--ink);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .fav[aria-pressed="true"] svg path { fill: currentColor; }
+
+    /* ===== 5. Пустое состояние ===== */
+    .empty {
+      margin-top: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      background: var(--panel);
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+    }
+
+    .empty-icon {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 8px;
+      color: var(--ink-soft);
+    }
+
+    .empty p {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .empty strong {
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .empty .chip { margin-top: 8px; }
+
+    /* ===== 6. Подвал ===== */
+    .site-footer {
+      margin-top: 24px;
+      padding: 24px 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .site-footer p { margin: 0 0 8px; }
+    .site-footer p:last-child { margin-bottom: 0; }
+    .site-footer strong { color: var(--ink); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ===== 7. Адаптив ===== */
+    @media (hover: hover) {
+      .card:hover {
+        border-color: #d5deeb;
+        box-shadow: var(--card-shadow-lift);
+        transform: translateY(-4px);
+      }
+
+      .card:hover .poster-letter { transform: scale(1.06); }
+    }
+
+    @media (max-width: 359px) {
+      .card-title { font-size: 14px; }
+      .poster-genre { font-size: 9px; }
+      .fav svg { display: none; }
+    }
+
+    @media (min-width: 700px) {
+      .wrap { padding: 24px; }
+
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .search { width: 320px; }
+
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+      .catalog-head h1 { font-size: 28px; }
+    }
+
+    @media (min-width: 1000px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .skip-link { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.4l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.5l-5.9 3.08 1.13-6.58L2.45 9.34l6.6-.96L12 2.4z" fill="currentColor"/>
+        </svg>
+        <span class="brand-text">
+          <strong>КиноРейтинг</strong>
+          <small>каталог фильмов · школьный проект</small>
+        </span>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M15.8 15.8L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <label class="sr-only" for="q">Поиск по названию фильма</label>
+        <input id="q" type="search" placeholder="Найти фильм…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="catalog">
+    <div class="catalog-head">
+      <div>
+        <h1>Каталог фильмов</h1>
+        <p>Восемь проверенных фильмов — от классики до современного кино.</p>
+      </div>
+      <p id="count" aria-live="polite">8 фильмов</p>
+    </div>
+
+    <nav class="chips" aria-label="Фильтр по жанру">
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+      <button class="chip" type="button" data-filter="family" aria-pressed="false">Семейное</button>
+      <button class="chip" type="button" data-filter="fantasy" aria-pressed="false">Фантастика</button>
+      <button class="chip" type="button" data-filter="adventure" aria-pressed="false">Приключения</button>
+      <button class="chip" type="button" data-filter="comedy" aria-pressed="false">Комедия</button>
+    </nav>
+
+    <section class="grid" id="grid" aria-label="Список фильмов">
+
+      <article class="card" data-title="Интерстеллар" data-genres="fantasy drama">
+        <div class="poster" style="--poster: linear-gradient(160deg, #3b4a77 0%, #151d38 55%, #090e1c 100%)">
+          <span class="poster-letter" aria-hidden="true">И</span>
+          <span class="poster-genre">Фантастика</span>
+          <span class="score" aria-hidden="true">9,0</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Интерстеллар</h2>
+          <p class="card-meta">2014 · 169 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 9,0 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:90%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">9,0</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Интерстеллар» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Начало" data-genres="fantasy thriller">
+        <div class="poster" style="--poster: linear-gradient(160deg, #4c7a86 0%, #1e3a4a 55%, #0b1721 100%)">
+          <span class="poster-letter" aria-hidden="true">Н</span>
+          <span class="poster-genre">Фантастика</span>
+          <span class="score" aria-hidden="true">8,8</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Начало</h2>
+          <p class="card-meta">2010 · 148 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,8 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:88%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,8</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Начало» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Король Лев" data-genres="family adventure">
+        <div class="poster" style="--poster: linear-gradient(160deg, #e08a3c 0%, #a34a1f 50%, #3d1a0c 100%)">
+          <span class="poster-letter" aria-hidden="true">К</span>
+          <span class="poster-genre">Семейный</span>
+          <span class="score" aria-hidden="true">8,7</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Король Лев</h2>
+          <p class="card-meta">1994 · 88 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,7 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:87%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,7</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Король Лев» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Гарри Поттер и философский камень" data-genres="fantasy adventure">
+        <div class="poster" style="--poster: linear-gradient(160deg, #7c3a4a 0%, #43182b 55%, #1b0812 100%)">
+          <span class="poster-letter" aria-hidden="true">Г</span>
+          <span class="poster-genre">Фантастика</span>
+          <span class="score" aria-hidden="true">8,5</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Гарри Поттер и философский камень</h2>
+          <p class="card-meta">2001 · 152 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,5 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:85%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,5</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Гарри Поттер и философский камень» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Пираты Карибского моря" data-genres="adventure comedy">
+        <div class="poster" style="--poster: linear-gradient(160deg, #2f6f7a 0%, #14323d 55%, #071319 100%)">
+          <span class="poster-letter" aria-hidden="true">П</span>
+          <span class="poster-genre">Приключения</span>
+          <span class="score" aria-hidden="true">8,3</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Пираты Карибского моря</h2>
+          <p class="card-meta">2003 · 143 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,3 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:83%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,3</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Пираты Карибского моря» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Тайна Коко" data-genres="family animation">
+        <div class="poster" style="--poster: linear-gradient(160deg, #9c3f8f 0%, #4a1e63 55%, #1a0a2a 100%)">
+          <span class="poster-letter" aria-hidden="true">Т</span>
+          <span class="poster-genre">Семейный</span>
+          <span class="score" aria-hidden="true">8,6</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Тайна Коко</h2>
+          <p class="card-meta">2017 · 105 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,6 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:86%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,6</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Тайна Коко» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Один дома" data-genres="comedy family">
+        <div class="poster" style="--poster: linear-gradient(160deg, #3f7a52 0%, #1c3d2c 55%, #0a1a12 100%)">
+          <span class="poster-letter" aria-hidden="true">О</span>
+          <span class="poster-genre">Комедия</span>
+          <span class="score" aria-hidden="true">8,0</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Один дома</h2>
+          <p class="card-meta">1990 · 103 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,0 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:80%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,0</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Один дома» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="card" data-title="Движение вверх" data-genres="drama sport">
+        <div class="poster" style="--poster: linear-gradient(160deg, #3c6e9e 0%, #1b3557 55%, #0a1526 100%)">
+          <span class="poster-letter" aria-hidden="true">Д</span>
+          <span class="poster-genre">Драма</span>
+          <span class="score" aria-hidden="true">8,1</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">Движение вверх</h2>
+          <p class="card-meta">2017 · 133 мин</p>
+          <div class="rating">
+            <span class="stars" role="img" aria-label="Рейтинг 8,1 из 10">
+              <span class="stars-base" aria-hidden="true">★★★★★</span>
+              <span class="stars-fill" style="width:81%" aria-hidden="true">★★★★★</span>
+            </span>
+            <span class="rating-num" aria-hidden="true">8,1</span>
+          </div>
+          <button class="fav" type="button" aria-pressed="false" aria-label="Добавить «Движение вверх» в избранное">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"/></svg>
+            <span>В избранное</span>
+          </button>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="empty" id="empty" hidden>
+      <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M15.8 15.8L20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <p><strong>Ничего не найдено</strong></p>
+      <p>Попробуйте другое название или жанр.</p>
+      <button class="chip" type="button" id="reset">Сбросить фильтры</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>КиноРейтинг</strong> · школьный проект, 2026</p>
+      <p>Рейтинги учебные, ориентировочные. Постеры — оформленные заглушки, без внешних картинок.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('grid');
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+      var search = document.getElementById('q');
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+      var count = document.getElementById('count');
+      var empty = document.getElementById('empty');
+      var reset = document.getElementById('reset');
+      var activeGenre = 'all';
+      var favorites = new Set();
+
+      function plural(n) {
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return 'фильм';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'фильма';
+        return 'фильмов';
+      }
+
+      function syncFavorite(button) {
+        var title = button.closest('.card').dataset.title;
+        var pressed = favorites.has(title);
+
+        button.setAttribute('aria-pressed', String(pressed));
+        button.setAttribute('aria-label',
+          (pressed ? 'Убрать «' : 'Добавить «') + title +
+          (pressed ? '» из избранного' : '» в избранное'));
+        button.querySelector('span').textContent = pressed ? 'В избранном' : 'В избранное';
+      }
+
+      function applyFilters() {
+        var term = search.value.trim().toLowerCase();
+        var visible = 0;
+
+        cards.forEach(function (card) {
+          var matchesGenre = activeGenre === 'all' ||
+            (' ' + card.dataset.genres + ' ').indexOf(' ' + activeGenre + ' ') !== -1;
+          var matchesSearch = !term ||
+            card.dataset.title.toLowerCase().indexOf(term) !== -1;
+          var show = matchesGenre && matchesSearch;
+
+          card.hidden = !show;
+          if (show) visible++;
+        });
+
+        count.textContent = visible + ' ' + plural(visible);
+        empty.hidden = visible !== 0;
+      }
+
+      function setGenre(genre) {
+        activeGenre = genre;
+        chips.forEach(function (chip) {
+          var isActive = chip.dataset.filter === genre;
+          chip.setAttribute('aria-pressed', String(isActive));
+          chip.classList.toggle('is-active', isActive);
+        });
+        applyFilters();
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          setGenre(chip.dataset.filter);
+        });
+      });
+
+      search.addEventListener('input', applyFilters);
+
+      search.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && search.value) {
+          search.value = '';
+          applyFilters();
+        }
+      });
+
+      reset.addEventListener('click', function () {
+        search.value = '';
+        setGenre('all');
+        search.focus();
+      });
+
+      grid.addEventListener('click', function (event) {
+        var button = event.target.closest('.fav');
+        if (!button) return;
+
+        var title = button.closest('.card').dataset.title;
+        if (favorites.has(title)) {
+          favorites.delete(title);
+        } else {
+          favorites.add(title);
+        }
+
+        syncFavorite(button);
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('.fav'), syncFavorite);
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
